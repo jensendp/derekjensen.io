@@ -13,7 +13,10 @@
       Describe your idea, answer 3 quick questions, and get a project brief + ready-to-paste Claude prompts in under 60 seconds.
     </p>
 
-    <form id="lead-capture-form" class="flex flex-col sm:flex-row gap-3">
+    <form id="lead-capture-form" class="relative flex flex-col sm:flex-row gap-3">
+      <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
       <input
         type="email"
         name="email"
@@ -29,6 +32,7 @@
         Get Free Access →
       </button>
     </form>
+    <div id="lead-capture-turnstile" class="mt-3"></div>
 
     <div id="lead-capture-success" class="hidden mt-4 flex items-center gap-2 text-sm font-medium text-primary-700">
       <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -41,25 +45,68 @@
   </div>
 </div>
 
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer is:inline></script>
+
 <script>
+  const SITE_KEY = '0x4AAAAAAGaGwqt-fU54pzSP';
+  type TurnstileApi = {
+    render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+    reset: (id?: string) => void;
+  };
+  const getTurnstile = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+
   const form = document.getElementById('lead-capture-form') as HTMLFormElement;
   const btn = document.getElementById('lead-capture-btn') as HTMLButtonElement;
   const success = document.getElementById('lead-capture-success') as HTMLElement;
   const error = document.getElementById('lead-capture-error') as HTMLElement;
+  const tsBox = document.getElementById('lead-capture-turnstile') as HTMLElement;
+
+  let tsToken = '';
+  let tsWidgetId = '';
+
+  // The Turnstile script loads async; mount the widget as soon as it is available.
+  function mountTurnstile(tries = 0) {
+    const ts = getTurnstile();
+    if (!ts) {
+      if (tries < 100) setTimeout(() => mountTurnstile(tries + 1), 100);
+      return;
+    }
+    tsWidgetId = ts.render(tsBox, {
+      sitekey: SITE_KEY,
+      appearance: 'interaction-only',
+      callback: (token: string) => { tsToken = token; },
+      'expired-callback': () => { tsToken = ''; },
+      'error-callback': () => { tsToken = ''; },
+    });
+  }
+  if (form && tsBox) mountTurnstile();
+
+  function showError(message: string) {
+    error.textContent = message;
+    error.classList.remove('hidden');
+    btn.disabled = false;
+    btn.textContent = 'Get Free Access →';
+  }
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = (form.elements.namedItem('email') as HTMLInputElement).value;
+    const website = (form.elements.namedItem('website') as HTMLInputElement)?.value ?? '';
+
+    error.classList.add('hidden');
+    if (!tsToken) {
+      showError('Still verifying you are human. Please try again in a moment.');
+      return;
+    }
 
     btn.disabled = true;
     btn.textContent = 'Sending...';
-    error.classList.add('hidden');
 
     try {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, turnstileToken: tsToken, website }),
       });
 
       if (res.ok) {
@@ -67,17 +114,15 @@
         success.classList.remove('hidden');
         (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_location: 'blog_post_signup' });
       } else {
-        const data = await res.json();
-        error.textContent = data.error || 'Something went wrong. Please try again.';
-        error.classList.remove('hidden');
-        btn.disabled = false;
-        btn.textContent = 'Get Free Access →';
+        const data = await res.json().catch(() => ({}));
+        showError(data.error || 'Something went wrong. Please try again.');
+        tsToken = '';
+        getTurnstile()?.reset(tsWidgetId);
       }
     } catch {
-      error.textContent = 'Something went wrong. Please try again.';
-      error.classList.remove('hidden');
-      btn.disabled = false;
-      btn.textContent = 'Get Free Access →';
+      showError('Something went wrong. Please try again.');
+      tsToken = '';
+      getTurnstile()?.reset(tsWidgetId);
     }
   });
 </script>
