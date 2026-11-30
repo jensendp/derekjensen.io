@@ -123,18 +123,24 @@ If you ever have a question or want to show me what you're building, just reply 
 
 — Derek`;
 
-  await fetch(`${BREVO_API}/smtp/email`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      to: [{ email, name: firstName || email }],
-      sender: { name: 'Derek Jensen', email: senderEmail },
-      replyTo: { email: senderEmail },
-      subject: "Here's your free AI Prompt Builder",
-      htmlContent,
-      textContent,
-    }),
-  });
+  // PAUSED (2026-11-30): this endpoint is being hit by scripts that submit other people's
+  // addresses, so every submission emailed a stranger. Contact capture stays on; the welcome
+  // email stays off until the form has bot protection (Turnstile + honeypot). Re-enable by
+  // setting SUBSCRIBE_WELCOME_EMAIL=true once that ships.
+  if (import.meta.env.SUBSCRIBE_WELCOME_EMAIL === 'true') {
+    await fetch(`${BREVO_API}/smtp/email`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        to: [{ email, name: firstName || email }],
+        sender: { name: 'Derek Jensen', email: senderEmail },
+        replyTo: { email: senderEmail },
+        subject: "Here's your free AI Prompt Builder",
+        htmlContent,
+        textContent,
+      }),
+    });
+  }
 
   return Response.json({ success: true });
 };
