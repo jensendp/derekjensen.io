@@ -3,6 +3,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
+import { verifyTurnstile } from '@utils/turnstile';
 
 const ALLOWED_PROJECT_TYPES = [
   'Web app',
@@ -56,23 +57,49 @@ function getRatelimit(): Ratelimit | null {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const limiter = getRatelimit();
-  if (limiter) {
-    const ip =
-      request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
-      request.headers.get('cf-connecting-ip') ??
-      '127.0.0.1';
-    const { success, limit, remaining } = await limiter.limit(ip);
-    if (!success) {
-      return Response.json(
-        { error: `Rate limit reached. You can generate up to ${limit} prompts per hour.` },
-        { status: 429, headers: { 'Retry-After': '3600', 'X-RateLimit-Remaining': String(remaining) } }
-      );
-    }
-  }
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
+    request.headers.get('cf-connecting-ip') ??
+    '';
 
   const json = await request.json().catch(() => null);
-  if (!json) return Response.json({ error: 'Invalid request body.' }, { status: 400 });
+  if (!json || typeof json !== 'object') return Response.json({ error: 'Invalid request body.' }, { status: 400 });
+
+  // Honeypot: real visitors never see or fill this field.
+  if (typeof json.website === 'string' && json.website.trim() !== '') {
+    return Response.json({ error: 'Invalid request.' }, { status: 400 });
+  }
+
+  // Bot check before anything that costs money. Fails closed if the secret is missing.
+  const turnstileSecret = import.meta.env.TURNSTILE_SECRET_KEY;
+  if (!turnstileSecret) {
+    console.error('TURNSTILE_SECRET_KEY is not set; rejecting generate-prompt request.');
+    return Response.json({ error: 'This tool is temporarily unavailable. Please try again later.' }, { status: 503 });
+  }
+  const turnstileToken = json.turnstileToken;
+  if (typeof turnstileToken !== 'string' || !turnstileToken || turnstileToken.length > 2048) {
+    return Response.json({ error: 'Please complete the verification and try again.' }, { status: 400 });
+  }
+  if (!(await verifyTurnstile(turnstileToken, turnstileSecret, ip))) {
+    return Response.json({ error: 'Verification failed. Please refresh the page and try again.' }, { status: 400 });
+  }
+
+  // Per-IP rate limit. If Upstash is configured but errors, fail closed.
+  const limiter = getRatelimit();
+  if (limiter) {
+    try {
+      const { success, limit, remaining } = await limiter.limit(ip || '127.0.0.1');
+      if (!success) {
+        return Response.json(
+          { error: `Rate limit reached. You can generate up to ${limit} prompts per hour.` },
+          { status: 429, headers: { 'Retry-After': '3600', 'X-RateLimit-Remaining': String(remaining) } }
+        );
+      }
+    } catch (err) {
+      console.error('Rate limiter unavailable, rejecting generate-prompt request:', err);
+      return Response.json({ error: 'This tool is temporarily unavailable. Please try again later.' }, { status: 503 });
+    }
+  }
 
   const { idea, projectType, audience, challenge } = json;
 
