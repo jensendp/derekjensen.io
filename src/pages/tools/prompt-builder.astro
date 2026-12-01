@@ -24,7 +24,10 @@ import BaseLayout from '@layouts/BaseLayout.astro';
       </div>
 
       <!-- Form -->
-      <form id="prompt-form" class="space-y-6 animate-in delay-1">
+      <form id="prompt-form" class="relative space-y-6 animate-in delay-1">
+        <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
         <div>
           <label for="idea" class="block text-sm font-medium text-neutral-700 mb-2">
             What are you trying to build? <span class="text-red-500">*</span>
@@ -92,6 +95,8 @@ import BaseLayout from '@layouts/BaseLayout.astro';
             </select>
           </div>
         </div>
+
+        <div id="prompt-turnstile"></div>
 
         <button type="submit" id="submit-btn" class="btn btn-primary">
           Generate My Build Kit →
@@ -242,7 +247,36 @@ import BaseLayout from '@layouts/BaseLayout.astro';
   </div>
 </BaseLayout>
 
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer is:inline></script>
+
 <script>
+  const SITE_KEY = '0x4AAAAAAGaGwqt-fU54pzSP';
+  type TurnstileApi = {
+    render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+    reset: (id?: string) => void;
+  };
+  const getTurnstile = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+  const tsBox = document.getElementById('prompt-turnstile') as HTMLElement;
+  let tsToken = '';
+  let tsWidgetId = '';
+
+  // The Turnstile script loads async; mount the widget as soon as it is available.
+  function mountTurnstile(tries = 0) {
+    const ts = getTurnstile();
+    if (!ts) {
+      if (tries < 100) setTimeout(() => mountTurnstile(tries + 1), 100);
+      return;
+    }
+    tsWidgetId = ts.render(tsBox, {
+      sitekey: SITE_KEY,
+      appearance: 'interaction-only',
+      callback: (token: string) => { tsToken = token; },
+      'expired-callback': () => { tsToken = ''; },
+      'error-callback': () => { tsToken = ''; },
+    });
+  }
+  if (tsBox) mountTurnstile();
+
   const form = document.getElementById('prompt-form') as HTMLFormElement;
   const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
   const loading = document.getElementById('loading') as HTMLElement;
@@ -264,6 +298,14 @@ import BaseLayout from '@layouts/BaseLayout.astro';
     const projectType = (document.getElementById('projectType') as HTMLSelectElement).value;
     const audience = (document.getElementById('audience') as HTMLSelectElement).value;
     const challenge = (document.getElementById('challenge') as HTMLSelectElement).value;
+    const website = (form.elements.namedItem('website') as HTMLInputElement)?.value ?? '';
+
+    if (!tsToken) {
+      genErrorText.textContent = 'Still verifying you are human. Please try again in a moment.';
+      genError.classList.remove('hidden');
+      return;
+    }
+    const turnstileToken = tsToken;
 
     form.classList.add('hidden');
     loading.classList.remove('hidden');
@@ -274,7 +316,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
       const res = await fetch('/api/generate-prompt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idea: ideaVal, projectType, audience, challenge }),
+        body: JSON.stringify({ idea: ideaVal, projectType, audience, challenge, turnstileToken, website }),
       });
 
       const data = await res.json();
@@ -328,6 +370,10 @@ import BaseLayout from '@layouts/BaseLayout.astro';
       genErrorText.textContent = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
       genError.classList.remove('hidden');
       submitBtn.disabled = false;
+    } finally {
+      // Turnstile tokens are single-use; get a fresh one for the next attempt.
+      tsToken = '';
+      getTurnstile()?.reset(tsWidgetId);
     }
   });
 
