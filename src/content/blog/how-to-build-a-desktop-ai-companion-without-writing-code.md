@@ -1,156 +1,190 @@
 ---
-title: "How to Build a Desktop AI Companion Without Writing Code"
-description: "Build your own desktop AI companion in a weekend with Cursor, Electron or Tauri, and an AI API. No coding experience needed. Prompts included."
+title: "How to Make an AI Desktop Companion Without Coding"
+description: "Make an AI desktop companion that chats, remembers things and lives on your screen. Run my free project or build your own with copyable prompts."
 pubDate: 2026-04-24
-tags: ["desktop AI companion","no-code AI app","Claude Desktop Buddy","weekend AI project"]
+tags: ["desktop AI companion","no-code AI app","AI desktop pet","weekend AI project"]
 author: "Derek Jensen"
-updatedDate: '2026-11-10T09:00:00'
+updatedDate: '2026-12-16T09:00:00'
 draft: false
-heroImage: "https://images.unsplash.com/photo-1619597455322-4fbbd820250a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5MjQ4MjF8MHwxfGFsbHx8fHx8fHx8fDE3NzcwMzQ3NDd8&ixlib=rb-4.1.0&q=80&w=1080"
+heroImage: "/images/blog/mug-desktop-companion.png"
 ---
 
-A desktop AI companion is a small app that sits on your computer and lets you talk to an AI without opening a browser. You can build one over a weekend without writing the code yourself. Describe what you want in plain English to a tool like Cursor, connect the app to an AI API, and package the result as an installable program.
+You can make an AI desktop companion without writing the code yourself. Describe the character you want to an AI coding tool, then connect it to an AI model. The model can run free on your own computer or online through an API key.
 
-This guide explains what desktop AI companions are, compares the no-code and low-code routes, and walks through a three-step weekend plan with prompts you can copy.
+I built one to show how it works. His name is Mug, and he's a pixel-art coffee mug who sits on my Windows desktop.
 
-## What Is a Desktop AI Companion?
+![Mug, a pixel-art coffee mug, saves a note about a cat called Biscuit, chats about finished taxes, then falls asleep](/images/blog/mug-desktop-companion.gif)
 
-A desktop AI companion is a standalone app that runs on your computer. You can talk to it, ask it questions, or hand it tasks without opening a browser. Claude Desktop Buddy is one example of the idea. Unlike a browser chatbot, these are real desktop applications that feel like part of your computer.
+The code is free [on GitHub](https://github.com/jensendp/mug-buddy). You can run Mug as he is, or use the prompts below to build a character of your own.
 
-People choose them over a browser tab for three reasons:
+## What Is a Desktop Companion?
 
-- Speed. Click the app and start talking. There's no login page to find and no site to load.
-- Always-on access. The companion sits in your taskbar or dock and works with your browser closed.
-- Deeper integration. A desktop app can reach your files, your clipboard, and other tools on your machine. A browser tab runs in a sandbox and mostly can't.
+A desktop companion is a character that lives on your computer screen, on top of your other windows. Older ones, often called desktop pets, walk around or play animations. An AI desktop companion can also hold a conversation, and some have a voice or can see your screen.
 
-You don't need a computer science degree to build one, and you don't need to know what an API is yet. If you're brand new to building with AI, start with [How to Build With AI: A Beginner's Guide for Non-Engineers](https://derekjensen.io/blog/how-to-build-with-ai-a-beginners-guide-for-non-engineers).
+If you want a finished product, you can download one. [Desktop Companion](https://desktopaicompanion.com/) is a paid Windows app with animated characters, and [Warashi](https://github.com/inni918/warashi) is a free open-source one with voice chat.
 
-## Why Now Is a Good Time to Build One
+Some companions are physical gadgets. [Claude Desktop Buddy](https://github.com/anthropics/claude-desktop-buddy), for example, is Anthropic's sample project for a small Bluetooth device that sits on your desk.
 
-A year or two ago this project would have been out of reach for most non-programmers. Three things changed.
+Make your own if you want to choose the personality, draw the art and know what it does with your data.
 
-AI APIs are cheap and easy to get. OpenAI, Anthropic, and Google all offer APIs you can plug into your own apps. You sign up, get an API key, and start making calls in minutes. Personal projects often cost cents per day.
+## What Mug Can and Can't Do
 
-AI coding tools write the code. Cursor, Bolt, and Replit let you describe what you want in plain English and generate the code for you. You need clear ideas and a willingness to experiment, not years of programming experience.
+Click Mug and a speech bubble opens. He remembers the recent conversation, saves notes when you ask, and falls asleep after two minutes without a chat.
 
-Niche companions are underbuilt. The large AI companies focus on general-purpose chatbots. Few people are building a desktop companion for recipe planning, journaling, or managing freelance projects, so there's room to solve a specific problem for a specific group.
+He can't see your screen, open programs or browse the web. I left those out on purpose. They raise privacy questions, and they'd make the project much harder for a beginner to follow.
 
-> **Tip:** If you're worried about API costs, read [How to Track AI Costs: Token Counting Guide for Beginners](https://derekjensen.io/blog/how-to-track-ai-costs-token-counting-guide-for-beginners). Tracking token usage from day one helps you avoid surprise bills.
+## Option 1: Run Mug
 
-## No-Code vs. Low-Code: Which Path to Pick
+I've only tested Mug on Windows. He should also work on a Mac, and the steps below cover both. Linux isn't supported.
 
-There are two ways to build a desktop AI companion.
+1. Install [Node.js](https://nodejs.org), version 22 or newer. Mug runs on it.
+2. Open [Mug's GitHub page](https://github.com/jensendp/mug-buddy), click **Code**, then **Download ZIP**. Unzip the file.
+3. Open a terminal in the unzipped folder. On Windows, open the folder in File Explorer, type `cmd` in the address bar and press Enter. On a Mac, open the Terminal app, type `cd` and a space, drag the folder into the window and press Return.
+4. Type `npm install` and press Enter. When it finishes, type `npm start`.
 
-No-code means visual builders and tools that generate a whole app from a description. Bolt and Replit's agent mode fall into this group. You describe the app in plain English and the tool builds it.
+Mug appears in the bottom right corner of your screen. He still needs an AI model before he can chat.
 
-Low-code means you touch some code, but not much. An AI assistant like Cursor writes most of it. You direct it and tweak small things when needed.
+### Give him a free brain on your own computer
 
-| | **No-Code** | **Low-Code** |
-|---|---|---|
-| **Best for** | Complete beginners who want the fastest first result | Builders who want more control |
-| **Tools** | Bolt, Replit Agent Mode | Cursor + Electron or Tauri |
-| **Learning curve** | Minimal: describe what you want in plain English | Small: you'll read and adjust some generated code |
-| **Customization** | Limited to what the platform supports | High: local file access, system tray, custom features |
-| **Typical result** | A working prototype | A more polished app you could use daily |
-| **Time to first result (rough estimate)** | A couple of hours | A few hours |
-
-Choose no-code if you've never built anything and want a working prototype quickly. You'll have less control over how the app looks and behaves.
-
-Choose low-code if you want features that no-code tools struggle with, such as reading local files or running in the system tray, and you can accept a short learning curve.
-
-Either path works, so pick the one that matches your comfort level. For a wider look at no-code options, see the [Best AI Tools for Non-Developers: 2025 Guide](https://derekjensen.io/blog/best-ai-tools-for-non-developers-2025-guide).
-
-## Approach 1: Build With Electron and an AI API
-
-Electron turns a web page into a desktop app. Slack, Discord, and VS Code are all built with it. It has been around for years and has plenty of tutorials.
-
-The structure is simple. You create a chat interface, which is a text box and a place for responses, and connect it to an AI API such as Claude or GPT. When you type a message, the app sends it to the API and shows the reply.
-
-You don't have to write that code. Open Cursor or ChatGPT and describe the app, then copy the generated code into the right files and run it. This prompt is a good starting point for Cursor:
+Install [Ollama](https://ollama.com), an app that runs AI models on your computer. Then run this in a new terminal window:
 
 ```
-Build me an Electron app with the following:
-
-1. A simple chat window with a text input at the bottom and a scrollable
-   message area above it.
-2. When the user types a message and presses Enter, send it to the
-   Anthropic Claude API (use a current Claude model ID from Anthropic's
-   documentation, for example claude-sonnet-5-5).
-3. Display the AI's response in the message area as a new chat bubble.
-4. Store the API key in a .env file so it's not hard-coded.
-5. Use a clean, minimal dark theme for the UI.
-
-Please scaffold the full project structure including package.json,
-main.js, preload.js, and index.html.
+ollama pull llama3.2
 ```
 
-The first version probably won't be right. You'll still have a working app on screen to refine with follow-up prompts.
+That downloads a model of about 2 GB. Mug uses it by default, so you can start chatting, and your messages stay on your computer.
 
-> **Warning:** Never hard-code your API key in the app's source code. Use a `.env` file or an environment variable. If you share code with the key embedded, anyone can use your API account and run up charges. Cursor usually handles this correctly when you ask, but check.
+### Or connect an online AI service
 
-## Approach 2: Build With Tauri and Cursor
+Online models usually give better answers and don't depend on how fast your computer is. Mug is set up for Claude, OpenAI, Gemini and OpenRouter. You'll need an API key, which is a password that lets an app use your account with that service.
 
-Electron apps tend to be large and can feel slow. Tauri does the same basic job with much smaller apps that use less memory, often a fraction of the size of an Electron build.
+1. Right-click Mug and choose **Quit** so you can use the terminal again. Make a copy of the example key file. On Windows, type `copy .env.example .env`. On a Mac, type `cp .env.example .env`.
+2. Open the copy with `notepad .env` on Windows or `open -e .env` on a Mac. Paste your key after the matching name and save.
+3. Open `companion/settings.json` and change the `"brain"` line to the service you picked, such as `"claude"`.
+4. Run `npm start` again.
 
-Pair Tauri with Cursor, a code editor with AI built in. Open Cursor, start a new Tauri project, and say something like: "Create a simple chat interface that sends messages to the Anthropic API and displays the responses." Cursor generates the files. You test, ask follow-up questions, and keep building. This is [vibe coding](https://derekjensen.io/blog/what-is-vibe-coding-a-guide-for-non-engineers-2025): describing what you want and letting the AI handle the implementation.
+> **Warning:** Anyone who has your API key can spend your money. Don't post the `.env` file, send it to anyone or upload it to GitHub.
 
-Choose Electron if you want more tutorials and community support. Choose Tauri if you want a lighter, faster app and can accept a newer ecosystem.
+## Make Him Yours
 
-## Your Weekend Roadmap: Build a Desktop AI Companion in 3 Steps
-
-**Step 1, Saturday morning: set up your tools.** Install [Cursor](https://www.cursor.com), which has a free tier. Then get an API key from [Anthropic](https://console.anthropic.com/) or [OpenAI](https://platform.openai.com/). The key is what lets your app talk to the AI. Open Cursor and tell it: *"Create a new Tauri app with a simple chat interface."* It scaffolds the project and you follow the prompts.
-
-**Step 2, Saturday afternoon: build the chat interface.** Ask Cursor to connect the chat window to your AI API. For example: *"When the user types a message and hits send, send it to the Claude API and display the response."* Then test it by typing a message and watching the reply come back.
-
-**Step 3, Sunday: add personality and package it.** Write a system prompt that gives your companion a name, a tone, and a purpose. Then tell Cursor: *"Package this as a desktop app I can share."* Tauri bundles everything into an installable file.
-
-Here's a system prompt to start from. Paste it where your app configures the AI's messages:
+Mug's personality is a text file. Right-click him and choose **Edit personality**:
 
 ```
-You are Luna, a friendly and encouraging writing coach who lives on the
-user's desktop.
+You are Mug, a small pixel-art coffee mug who lives on the user's desktop.
 
-Rules:
-- Keep responses under 3 sentences unless the user asks for more detail.
-- Always end with a specific, actionable suggestion or question.
-- Use a warm, conversational tone, like a supportive friend, not a
-  professor.
-- If the user pastes in text, give feedback on clarity and tone first,
-  then grammar only if asked.
-- Never say "As an AI" or "I'm just a language model." You're Luna.
-
-Your goal is to help the user write more clearly and confidently, one
-message at a time.
+How you talk:
+- Warm, a little dry, and easily pleased by small wins.
+- One to three short sentences, because your speech bubble is small.
+- Plain text only. No headings, lists or other formatting.
+- An occasional coffee joke is fine. Most replies shouldn't have one.
 ```
 
-## How to Make Your Companion Useful
+Change it, save it, and your next message uses the new version. Give the AI specific directions. "One to three short sentences" works better than "be brief." My guide to [prompting mistakes](https://derekjensen.io/blog/be-smart-with-chatgpt-5-prompting-mistakes-that-are-costing-you-hours-of-build-time) has more on this.
 
-An app only matters if you keep opening it. Three changes help.
+His looks come from nine small PNG files in `companion/art`. Draw over them in any pixel art editor, keep the file names, and restart Mug.
 
-Give it one job. A writing buddy that drafts emails, a research assistant that summarizes articles, or a daily planner for your morning will each feel more useful than a general-purpose chatbot.
+## Option 2: Build Your Own With Prompts
 
-Shape its personality with a system prompt. A system prompt is a set of instructions the AI reads before the conversation starts, such as "You're a productivity coach who keeps answers short and asks follow-up questions." Vague prompts produce vague answers. For help writing clearer ones, see [5 Prompting Mistakes That Are Costing You Hours of Build Time](https://derekjensen.io/blog/be-smart-with-chatgpt-5-prompting-mistakes-that-are-costing-you-hours-of-build-time).
+You'll need an AI coding tool that can create files and run commands. I used Claude Code, and Cursor works in a similar way. If this is your first project, read [How to Build With AI](https://derekjensen.io/blog/how-to-build-with-ai-a-beginners-guide-for-non-engineers) first.
 
-Give it context. Decide what information the companion can access. It might read your clipboard so you can paste text and get feedback, or pull from a folder of notes. The more relevant the context, the more useful the answers.
+I wrote these prompts from the finished project, so they follow the order I'd build it in. Your result will look different from mine. Run the app after each step, and fix what's wrong before you move on.
 
-> **Tip:** Once the companion works, add a notification that tells you when a long response is ready. It helps when the app is minimized. [Build a Simple Notification System That Tells You When Your AI Is Done Working](https://derekjensen.io/blog/build-a-simple-notification-system-that-tells-you-when-your-ai-is-done-working) shows how.
+### Step 1: Put a character on the screen
 
-## What to Do Next
+```
+Build a desktop companion for Windows with Electron and plain JavaScript.
 
-If you can describe what you want in plain English, you can build a desktop AI companion. Choose Electron for the larger pool of tutorials or Tauri for a lighter app, and let Cursor or ChatGPT write the code.
+Start with only the character: a small pixel-art coffee mug in a
+transparent window with no frame. It stays on top of other windows and
+starts in the bottom right corner.
 
-Block off a weekend, get an API key, and start with the Step 1 prompt above. The first version only needs to run. You can refine it afterward.
+- I can drag it around, but not off the screen.
+- Clicks on the empty area around it go to the window behind.
+- Right-clicking it shows a menu with Quit.
+
+Keep the files small and explain each one in plain English.
+```
+
+Electron turns a web page into a desktop app. These settings, from Mug's code, make the page look like a character standing on your desktop:
+
+```js
+transparent: true,
+frame: false,
+alwaysOnTop: true,
+skipTaskbar: true,
+```
+
+Replace the coffee mug with your own idea, and change "Windows" to "Mac" if that's what you use. Choose an original character if you plan to share it, since you don't own the rights to one from a game or a show.
+
+### Step 2: Give it moods
+
+```
+Add four moods: idle, thinking, talking and sleeping. Each mood plays
+two or three PNG pictures from an "art" folder, so I can replace the
+pictures later. Blink now and then while idle. Fall asleep after two
+minutes without a chat.
+```
+
+### Step 3: Let it talk
+
+```
+When I click the character, open a speech bubble with a text box.
+Enter sends and Shift+Enter starts a new line. The box grows as I type.
+
+Send my message to an AI model and show the reply in the bubble. Read
+the personality from personality.txt each time. Let me choose between
+a local Ollama model and an online service in settings.json, and keep
+API keys in a .env file that never gets uploaded.
+
+If something fails, have the character explain what to fix in one
+plain sentence.
+```
+
+The last request matters most for beginners. If Ollama isn't running, Mug says "I can't find Ollama. Install it from ollama.com and make sure it's running."
+
+### Step 4: Give it a memory
+
+```
+Keep the last 20 messages in a file and send them with each new
+message. When I type "remember that...", save the note to a text file
+and include my notes every time. When I type "forget everything",
+delete both files. Store it all in a folder I can open and read.
+```
+
+An AI model doesn't remember you between messages. The app has to send the history each time. In Mug, the notes go right after the personality:
+
+```js
+return `${personality}\n\nThings the user asked you to remember:\n${notes}`;
+```
+
+That's how Mug knew about Biscuit in the recording above. I told him my cat's name, and he brought it up in his next reply.
+
+## What Went Wrong While Building Mug
+
+The first reply from the local model took about two minutes, because the model had to load. Mug showed only "..." the whole time and looked broken. Now he says "Still brewing. My first reply can take a couple of minutes." Replies after that took a second or two.
+
+I also found that long messages ran off the side of the text box. The app passed its automated tests, and I only noticed once I sat down and used it. One more request to the AI fixed it, and that's why Step 3 asks for a box that grows.
+
+The first version of the steam looked like two coffee beans floating over his head. Look at your own art at full size before you settle on it.
 
 ## FAQ
 
-### Do I need to know how to code to build a desktop AI companion?
+### How much does an AI desktop companion cost to run?
 
-No. Tools like Cursor and ChatGPT generate the code from plain-English descriptions, such as "add a text box where I can type questions." You act as the director and the AI writes the code. You don't need to understand every line, but you do need to know what you want the app to do.
+With a local model, nothing beyond your electricity. Online services charge by use. I estimate that a short chat message to Mug costs about a cent or less with the Claude model he's set to, based on December 2026 prices. Smaller models cost far less. [How to Track AI Costs](https://derekjensen.io/blog/how-to-track-ai-costs-token-counting-guide-for-beginners) explains how to check your own use.
 
-### How much does it cost to run a desktop AI companion?
+### Do I need to know how to code?
 
-Most AI APIs charge by usage. For personal use that is often a few cents per day, though it depends on the model and how much you chat. You need an API key from a provider like OpenAI or Anthropic. Some providers offer free credits for new accounts, so check their current pricing pages before you start.
+No. You can run Mug by following the steps above, and change his personality in a text file. To build your own, you describe what you want and test what the AI makes. People call this [vibe coding](https://derekjensen.io/blog/what-is-vibe-coding-a-guide-for-non-engineers-2025).
 
-### Can I share my desktop AI companion with other people?
+### Is a desktop companion private?
 
-Yes. Both Electron and Tauri can package your app into a downloadable installer, so friends or coworkers can install it like any other desktop app. If you share it, keep your own API key out of the build. Each user needs their own key, or you need a server that holds the key and charges for usage.
+It depends on the model. With Ollama, Mug's chats stay on your computer. With an online service, your message, the recent conversation and your saved notes go to that company. Before you install someone else's companion, check whether it reads your screen and where it sends what it sees.
+
+### Can I share the companion I make?
+
+Yes. The simplest way is to put the project on GitHub without your `.env` file, so each person adds their own key. Mug's code has an MIT license, which lets you change it and share your version as long as you keep the license notice.
+
+### Can it talk out loud or open my apps?
+
+Mug can't, but you can ask your AI coding tool to add either one. For opening apps, have it work from a short list that you approve, so the AI can't run whatever it likes.
