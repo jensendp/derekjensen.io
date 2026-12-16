@@ -43,7 +43,7 @@ You don't.
 To go from concept to clickable product with AI, you only need three categories of tools:
 
 1. **A conversation tool** — where you describe your idea and think it through. This is ChatGPT or Claude. Pick one.
-2. **A screen generator** — where AI turns your description into visual screens. This is something like Replit, Cursor, or a dedicated AI design tool like Galileo.
+2. **A screen generator** — where AI turns your description into visual screens. This is something like Replit, Cursor, or a dedicated AI design tool like Google Stitch.
 3. **A clickable prototype tool** — where you link those screens together so people can tap through them. Sometimes your screen generator handles this automatically.
 
 That's it. Three categories. One tool in each.
@@ -51,7 +51,7 @@ That's it. Three categories. One tool in each.
 | Tool Category | What It Does | Example Tools | Typical Cost |
 |---|---|---|---|
 | Conversation Tool | Helps you describe, brainstorm, and refine your idea | ChatGPT, Claude | $20–200/mo |
-| Screen Generator | Turns your descriptions into visual screens | Replit, Cursor, v0, Galileo | $25–50/mo |
+| Screen Generator | Turns your descriptions into visual screens | Replit, Cursor, v0, Google Stitch | $0–50/mo |
 | Clickable Prototype Tool | Links screens together so users can tap through | Figma, Replit (built-in), Lovable | $0–50/mo |
 
 > **Tip:** If you're feeling overwhelmed by tool choices, read the guide on [dealing with AI tool fatigue](https://derekjensen.io/blog/ai-tool-fatigue-what-you-actually-need-guide). The short version: pick one tool in each category today. You can always swap later.
@@ -145,7 +145,7 @@ The idea is simple: you tell each button, link, or menu item where it should tak
 
 Some tools handle this automatically. If you built your screens in Replit or Cursor using a prompt like "build a working prototype," the links between pages may already work. You're done.
 
-If you used an AI design tool like Galileo or Figma with AI plugins, you'll need to spend about 10 minutes connecting things manually. In most tools, you just select a button, choose "link to," and pick the destination screen. No code involved.
+If you used an AI design tool like Google Stitch or Figma with AI plugins, you may need to spend about 10 minutes connecting things manually. In most tools, you just select a button, choose "link to," and pick the destination screen. No code involved.
 
 > **Warning:** Don't try to make every element interactive. Focus only on the main flow — the 3-5 taps a user would take to complete the core action. Trying to wire up every edge case at this stage is the #1 way people stall out. You're building a conversation starter, not a finished app.
 
